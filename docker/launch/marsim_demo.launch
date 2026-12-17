@@ -1,0 +1,67 @@
+<!-- Headless MARSIM + ROG-Map closed loop: same nodes and parameters as
+     test_interface/single_drone_os128.launch (CPU renderer, OS-128 pattern) and
+     rog_map_example/marsim_example.launch, without RViz and the keyboard controller. -->
+<launch>
+    <arg name="map_name" default="$(find test_interface)/pcd/random_map_8_1278.pcd"/>
+
+    <node pkg="map_generator" name="map_pub" type="map_pub" output="log" args="$(arg map_name)">
+        <param name="add_boundary" value="0"/>
+        <param name="is_bridge" value="0"/>
+        <param name="downsample_res" value="0.1"/>
+        <param name="map_offset_x" value="0.0"/>
+        <param name="map_offset_y" value="0.0"/>
+        <param name="map_offset_z" value="0.0"/>
+    </node>
+
+    <node pkg="perfect_drone_sim" type="perfect_tracker" name="perfect_drone" output="log">
+        <param name="init_position/x" value="0.0"/>
+        <param name="init_position/y" value="0"/>
+        <param name="init_position/z" value="1.5"/>
+        <param name="init_yaw" value="0"/>
+        <param name="flatness/dh" value="0.8"/>
+        <param name="flatness/dv" value="0.8"/>
+        <param name="flatness/cp" value="0.01"/>
+        <param name="flatness/grav" value="9.81"/>
+        <param name="flatness/mass" value="1.5"/>
+        <param name="flatness/veps" value="0.0001"/>
+        <param name="mesh_resource" value="package://perfect_drone_sim/meshes/yunque-A.dae"/>
+    </node>
+
+    <node pkg="local_sensing_node" type="pcl_render_node" name="quad0_pcl_render_node" output="log">
+        <remap from="~global_map" to="/map_generator/global_cloud"/>
+        <remap from="~odometry" to="/lidar_slam/odom"/>
+        <remap from="~cloud" to="/cloud_registered"/>
+        <param name="drone_id" value="0"/>
+        <param name="quadrotor_name" value="quad_0"/>
+        <param name="uav_num" value="1"/>
+        <param name="is_360lidar" value="1"/>
+        <param name="sensing_horizon" value="15.0"/>
+        <param name="sensing_rate" value="10.0"/>
+        <param name="estimation_rate" value="10.0"/>
+        <param name="polar_resolution" value="0.2"/>
+        <param name="yaw_fov" value="360.0"/>
+        <param name="vertical_fov" value="60.0"/>
+        <param name="min_raylength" value="1.0"/>
+        <param name="livox_linestep" value="1.4"/>
+        <param name="curvature_limit" value="100.0"/>
+        <param name="hash_cubesize" value="5.0"/>
+        <param name="use_avia_pattern" value="0"/>
+        <param name="use_vlp32_pattern" value="0"/>
+        <param name="use_minicf_pattern" value="0"/>
+        <param name="use_os128_pattern" value="1"/>
+        <param name="downsample_res" value="0.1"/>
+        <param name="dynobj_enable" value="0"/>
+        <param name="dynobject_size" value="0.8"/>
+        <param name="dynobject_num" value="10"/>
+        <param name="dyn_mode" value="0"/>
+        <param name="dyn_velocity" value="1.0"/>
+        <param name="use_uav_extra_model" value="1"/>
+        <param name="collisioncheck_enable" value="0"/>
+        <param name="collision_range" value="0.3"/>
+        <param name="output_pcd" value="0"/>
+    </node>
+
+    <node name="rm_node" pkg="rog_map_example" type="marsim_example_node" output="screen" required="true">
+        <rosparam command="load" file="$(find rog_map_example)/config/marsim_example.yaml"/>
+    </node>
+</launch>
