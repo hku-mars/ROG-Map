@@ -1,0 +1,11 @@
+<!-- Headless A* / RRT* example (same node and config as rog_map_example, no RViz,
+     search-process visualisation off so the example query is not slowed down). -->
+<launch>
+    <arg name="planner" default="astar"/>
+    <node name="rm_node" pkg="rog_map_example" type="$(arg planner)_example_node" output="screen" required="true">
+        <param name="rog_map/pcd_name" value="$(find rog_map_example)/PCD/small_forest_002.pcd"/>
+        <rosparam command="load" file="$(find rog_map_example)/config/$(arg planner)_example.yaml"/>
+        <param name="astar/visualize_process_en" value="false"/>
+        <param name="rrt_star/visualize_process_en" value="false"/>
+    </node>
+</launch>
